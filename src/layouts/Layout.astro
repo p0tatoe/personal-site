@@ -55,7 +55,7 @@ const blogLinksHtml = `
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="icon" href="/favicon.ico" />
         <meta name="generator" content={Astro.generator} />
@@ -75,18 +75,67 @@ const blogLinksHtml = `
             a:active {
                 color: #88a7fd;
             }
+            .sidebar-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+            }
+            .sidebar-toggle {
+                display: none;
+                background: none;
+                color: inherit;
+                border: 1px solid currentColor;
+                padding: 4px 10px;
+                font: inherit;
+                cursor: pointer;
+            }
+            @media (max-width: 640px) {
+                .layout-table,
+                .layout-table tbody,
+                .layout-table tr,
+                .layout-table td {
+                    display: block;
+                    width: auto;
+                }
+                .layout-table td.sidebar {
+                    border-right: none !important;
+                    border-bottom: 1px solid currentColor;
+                    padding-right: 10px !important;
+                }
+                .layout-table td.content {
+                    padding-left: 10px !important;
+                }
+                .sidebar-toggle {
+                    display: inline-block;
+                }
+                .sidebar:not(.open) .sidebar-body {
+                    display: none;
+                }
+            }
         </style>
     </head>
     <body>
-        <table border="0" cellpadding="10" cellspacing="0" width="100%">
+        <table class="layout-table" border="0" cellpadding="10" cellspacing="0" width="100%">
             <tr>
                 <!-- Sidebar Column -->
                 <td
+                    id="sidebar"
+                    class="sidebar"
                     valign="top"
                     width="200"
                     style="border-right: 1px solid currentColor; padding-right: 20px;"
                 >
-                    <h3>Michael Lee</h3>
+                    <div class="sidebar-header">
+                        <h3>Michael Lee</h3>
+                        <button
+                            type="button"
+                            class="sidebar-toggle"
+                            aria-expanded="false"
+                            aria-controls="sidebar-body"
+                        >Menu</button>
+                    </div>
+                    <div id="sidebar-body" class="sidebar-body">
                     <p><a href="/">Welcome</a></p>
                     
                     <!-- Blog Collapsable Dropdown -->
@@ -119,12 +168,22 @@ const blogLinksHtml = `
                         <a href="https://github.com/p0tatoe" target="_blank"
                             >GitHub</a>
                     </p>
+                    </div>
                 </td>
                 <!-- Content Column -->
-                <td valign="top" style="padding-left: 20px;">
+                <td class="content" valign="top" style="padding-left: 20px;">
                     <slot />
                 </td>
             </tr>
         </table>
+        <script>
+            const sidebar = document.getElementById('sidebar');
+            const toggle = sidebar?.querySelector('.sidebar-toggle');
+            toggle?.addEventListener('click', () => {
+                const open = sidebar!.classList.toggle('open');
+                toggle.setAttribute('aria-expanded', String(open));
+                toggle.textContent = open ? 'Close' : 'Menu';
+            });
+        </script>
     </body>
 </html>
